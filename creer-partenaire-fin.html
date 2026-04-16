@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mokémoké | Créer Partenaire Financier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-10">
+            <div>
+                <h1 class="logo-moke">mokémoké</h1>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.3em]">Administration Centrale</p>
+            </div>
+            <a href="backoffice.html" class="text-xs font-bold text-slate-500 hover:text-moke transition flex items-center gap-2">
+                <i class="fa-solid fa-arrow-left"></i> Retour à la liste
+            </a>
+        </div>
+
+        <div class="glass-card p-8 md:p-12">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-moke">
+                    <i class="fa-solid fa-university text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">Créer un Partenaire Financier</h2>
+                    <p class="text-xs text-slate-400">Enregistrement d'une nouvelle institution bancaire ou EMF</p>
+                </div>
+            </div>
+
+            <form action="#" method="POST" class="space-y-6">
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 mb-6">
+                    <div>
+                        <label>ID Partenaire</label>
+                        <input type="text" value="FIN-2026-XXXX" readonly class="font-mono font-bold text-moke cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label>Type de Partenaire</label>
+                        <select required>
+                            <option value="" disabled selected>Choisir...</option>
+                            <option value="banque">Banque</option>
+                            <option value="microfinance">Microfinance</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Profil Utilisateur</label>
+                        <input type="text" value="Admin" readonly class="bg-slate-200 cursor-not-allowed font-bold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label>Nom / Enseigne</label>
+                        <input type="text" placeholder="Ex: BGFI Bank RDC" required>
+                    </div>
+                    <div>
+                        <label>Secteur d'activité</label>
+                        <input type="text" value="Banque et Finance" placeholder="Ex: Services Financiers">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label>Pays</label>
+                        <input type="text" placeholder="Ex: RDC">
+                    </div>
+                    <div>
+                        <label>Ville</label>
+                        <input type="text" placeholder="Ex: Kinshasa">
+                    </div>
+                    <div>
+                        <label>Commune</label>
+                        <input type="text" placeholder="Ex: Gombe">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label>Adresse Physique (Siège)</label>
+                        <input type="text" placeholder="N°, Boulevard, Référence...">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label>Contact (Téléphone/Email)</label>
+                        <input type="text" placeholder="Ex: +243... / contact@banque.com" required>
+                    </div>
+                    <div>
+                        <label>Banque de Règlement</label>
+                        <input type="text" placeholder="Nom de la banque pour les flux">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label>RIB du Partenaire (24 caractères)</label>
+                        <div class="flex gap-2">
+                            <input type="text" placeholder="Code Banque" maxlength="5" class="w-1/4 text-center font-mono">
+                            <input type="text" placeholder="Guichet" maxlength="5" class="w-1/4 text-center font-mono">
+                            <input type="text" placeholder="N° Compte" maxlength="11" class="flex-1 text-center font-mono text-moke font-bold">
+                            <input type="text" placeholder="Clé" maxlength="2" class="w-16 text-center font-mono">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-slate-100 flex items-center gap-4">
+                    <button type="submit" class="btn-submit">
+                        <i class="fa-solid fa-plus-circle mr-2"></i> Enregistrer le partenaire
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="mt-8 text-center">
+            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">MokéMoké Plateforme © 2026</p>
+        </div>
+    </div>
+
+    <script src="/main.js"></script>
+</body>
+</html>

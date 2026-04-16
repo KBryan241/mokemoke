@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mokémoké | Créer Partenaire Entreprise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="max-w-4xl mx-auto">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4 text-center md:text-left">
+            <div>
+                <h1 class="logo-moke">mokémoké</h1>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.3em]">Portail Administration</p>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="window.location.href='backoffice.html'" class="px-5 py-2 text-xs font-bold text-slate-500 border-2 border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-list mr-2"></i>Liste Partenaires
+                </button>
+            </div>
+        </div>
+
+        <div class="glass-card p-8 md:p-12">
+            <div class="flex items-center gap-4 mb-10 border-b pb-6">
+                <div class="w-12 h-12 bg-[#43438f]/10 rounded-2xl flex items-center justify-center text-[#43438f]">
+                    <i class="fa-solid fa-briefcase text-2xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">Créer un Partenaire Entreprise</h2>
+                    <p class="text-xs text-slate-400">Remplissez les informations pour configurer le compte partenaire</p>
+                </div>
+            </div>
+
+            <form action="#" method="POST" class="space-y-8">
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label>ID Partenaire</label>
+                        <input type="text" value="ENT-2026-0045" readonly class="input-bordered input-readonly font-mono font-bold">
+                    </div>
+                    <div>
+                        <label>Username</label>
+                        <input type="text" placeholder="Ex: samsung_rdc" class="input-bordered" required>
+                    </div>
+                    <div>
+                        <label>Type Profil</label>
+                        <input type="text" value="Super Admin" readonly class="input-bordered input-readonly font-bold">
+                    </div>
+                </div>
+
+                <div class="h-px bg-slate-100 w-full"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label>Nom / Enseigne</label>
+                        <input type="text" placeholder="Nom officiel de l'entreprise" class="input-bordered" required>
+                    </div>
+                    <div>
+                        <label>Secteur d’activité</label>
+                        <select class="input-bordered">
+                            <option>Choisir un secteur...</option>
+                            <option>Commerce de détail</option>
+                            <option>Électronique / Informatique</option>
+                            <option>Automobile</option>
+                            <option>Assurance</option>
+                            <option>Énergie / Solaire</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label>Pays</label>
+                        <input type="text" placeholder="Ex: RDC" class="input-bordered">
+                    </div>
+                    <div>
+                        <label>Ville</label>
+                        <input type="text" placeholder="Ex: Kinshasa" class="input-bordered">
+                    </div>
+                    <div>
+                        <label>Commune</label>
+                        <input type="text" placeholder="Ex: Lemba" class="input-bordered">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label>Adresse Physique</label>
+                        <input type="text" placeholder="N°, Avenue, Quartier..." class="input-bordered">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label>Contact (Téléphone)</label>
+                        <input type="tel" placeholder="+243..." class="input-bordered" required>
+                    </div>
+                    <div>
+                        <label>Mail</label>
+                        <input type="email" placeholder="contact@entreprise.com" class="input-bordered" required>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 bg-slate-50 rounded-2xl border-2 border-slate-200">
+                    <div class="md:col-span-2">
+                        <h4 class="text-[11px] font-black text-[#43438f] uppercase mb-4 tracking-tighter">Information de Règlement</h4>
+                    </div>
+                    <div>
+                        <label>Banque de l'Entreprise</label>
+                        <input type="text" placeholder="Ex: Rawbank" class="input-bordered">
+                    </div>
+                    <div>
+                        <label>RIB (Coordonnées bancaires)</label>
+                        <input type="text" placeholder="Code/Guichet/Compte/Clé" class="input-bordered font-mono font-bold text-[#43438f]">
+                    </div>
+                </div>
+
+                <div class="pt-6 flex flex-col md:flex-row gap-4">
+                    <button type="submit" class="flex-1 bg-[#43438f] text-white font-black py-4 rounded-2xl shadow-lg hover:scale-[1.01] active:scale-95 transition-all uppercase tracking-widest text-xs">
+                        <i class="fa-solid fa-check-circle mr-2"></i> Enregistrer le partenaire entreprise
+                    </button>
+                    <button type="reset" class="px-8 py-4 text-slate-500 font-bold uppercase text-[10px] hover:text-rose-500 transition">
+                        Réinitialiser
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <p class="mt-8 text-center text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+            MokéMoké Plateforme &copy; 2026 - Système de gestion Crédit
+        </p>
+    </div>
+
+    <script src="/main.js"></script>
+</body>
+</html>

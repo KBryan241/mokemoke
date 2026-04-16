@@ -1,0 +1,668 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mokémoké | Back Office</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#43438f;--brand-deep:#252570;--brand-mid:#3a3a8f;--brand-light:#6060b8;
+  --brand-glass:rgba(67,67,143,0.08);
+  --amber:#f59e0b;--emerald:#10b981;--rose:#f43f5e;--sky:#3b82f6;--orange:#f97316;
+  --canvas:#f7f6f3;--card:#ffffff;
+  --text:#1a1a2e;--text-muted:#6b7280;--text-faint:#94a3b8;
+  --border:rgba(0,0,0,0.06);--border-mid:rgba(0,0,0,0.1);
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.05),0 4px 12px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.08),0 1px 3px rgba(0,0,0,0.05);
+  --shadow-brand:0 4px 20px rgba(67,67,143,0.3);
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;--r-2xl:24px;--r-pill:999px;
+  --sidebar-w:264px;--topbar-h:60px;
+}
+html,body{height:100%;font-family:'Fredoka',sans-serif;font-weight:400;color:var(--text);background:var(--canvas);-webkit-font-smoothing:antialiased}
+input,select,textarea,button,label{font-family:'Fredoka',sans-serif}
+
+/* ── LOADER ── */
+#loader{display:none;position:fixed;inset:0;background:rgba(247,246,243,0.92);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.loader-ring{width:42px;height:42px;border:3px solid rgba(67,67,143,0.15);border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite}
+.loader-text{font-size:.7rem;font-weight:500;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── APP SHELL ── */
+.app-shell{display:flex;height:100vh;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:linear-gradient(165deg,var(--brand-deep) 0%,var(--brand-mid) 60%,#4848a8 100%);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.sidebar::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.sidebar::after{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(108,96,255,.22) 0%,transparent 70%);pointer-events:none}
+
+.sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.1);position:relative;z-index:1}
+.sidebar-logo{font-size:1.8rem;font-weight:600;color:#fff;text-transform:lowercase;letter-spacing:-.5px;display:block;margin-bottom:7px}
+.sidebar-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.85);font-size:.625rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;padding:3px 10px;border-radius:var(--r-pill)}
+.sidebar-badge::before{content:'';width:5px;height:5px;background:var(--emerald);border-radius:50%;display:block}
+
+.sidebar-nav{flex:1;overflow-y:auto;padding:14px 12px;position:relative;z-index:1;scrollbar-width:none}
+.sidebar-nav::-webkit-scrollbar{display:none}
+
+.nav-group-label{display:block;font-size:.575rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:12px 10px 5px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-md);cursor:pointer;margin-bottom:2px;transition:background .18s,color .18s;color:rgba(255,255,255,.62);font-size:.875rem;user-select:none}
+.nav-item .ni{width:18px;text-align:center;font-size:.75rem;flex-shrink:0;transition:transform .18s}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-item:hover .ni{transform:translateX(2px)}
+.nav-item.active{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.nav-item.active .ni{color:var(--brand)}
+
+.sidebar-footer{padding:12px;border-top:1px solid rgba(255,255,255,.1);position:relative;z-index:1}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r-md);margin-bottom:3px}
+.s-avatar{width:33px;height:33px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:600;color:#fff;flex-shrink:0}
+.s-name{font-size:.8125rem;font-weight:600;color:#fff;line-height:1.2}
+.s-role{font-size:.625rem;color:rgba(255,255,255,.45)}
+.sidebar-logout{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r-md);cursor:pointer;color:rgba(255,120,120,.8);font-size:.8125rem;transition:all .18s;border:none;background:none;width:100%;font-family:'Fredoka',sans-serif}
+.sidebar-logout:hover{background:rgba(244,63,94,.12);color:#ff8080}
+
+/* ── MAIN WRAPPER ── */
+.main-wrapper{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+
+/* ── TOPBAR ── */
+.topbar{height:var(--topbar-h);background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:.875rem}
+.bc-sep{color:var(--text-faint)}
+.bc-parent{color:var(--text-muted)}
+.bc-current{font-weight:600;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.date-range{display:flex;align-items:center;gap:6px;background:var(--canvas);border:1px solid var(--border-mid);border-radius:var(--r-md);padding:6px 12px;font-size:.8rem;color:var(--text-muted)}
+.date-range input[type=date]{background:transparent;border:none;outline:none;font-family:'Fredoka',sans-serif;font-size:.8rem;color:var(--text-muted);width:108px}
+.t-btn{width:36px;height:36px;border-radius:var(--r-md);border:1px solid var(--border-mid);background:var(--canvas);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted);font-size:.8rem;transition:all .18s;position:relative}
+.t-btn:hover{background:var(--brand-glass);color:var(--brand);border-color:var(--brand)}
+.notif-dot{position:absolute;top:7px;right:7px;width:6px;height:6px;background:var(--rose);border-radius:50%;border:1.5px solid var(--card)}
+.t-avatar{width:36px;height:36px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:600;color:#fff;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 2px var(--brand-glass);transition:box-shadow .18s}
+.t-avatar:hover{box-shadow:0 0 0 3px rgba(67,67,143,.25)}
+
+/* ── PAGE CONTENT ── */
+.page-content{flex:1;overflow-y:auto;padding:28px;scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.08) transparent}
+.page-content::-webkit-scrollbar{width:5px}
+.page-content::-webkit-scrollbar-thumb{background:rgba(0,0,0,.1);border-radius:99px}
+
+/* ── DASHBOARD ── */
+.db-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.db-title{font-size:1.5rem;font-weight:600}
+.db-sub{font-size:.875rem;color:var(--text-muted);margin-top:2px}
+.period-wrap{display:flex;gap:6px}
+.period-btn{padding:5px 13px;border-radius:var(--r-pill);font-size:.8rem;font-weight:500;cursor:pointer;border:1px solid var(--border-mid);background:transparent;color:var(--text-muted);transition:all .18s;font-family:'Fredoka',sans-serif}
+.period-btn.active,.period-btn:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi-card{background:var(--card);border-radius:var(--r-xl);padding:18px 18px 14px;box-shadow:var(--shadow-sm);border:1px solid var(--border);position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s;cursor:default}
+.kpi-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.kpi-accent{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r-xl) var(--r-xl) 0 0}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kpi-icon{width:34px;height:34px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.kpi-trend{display:flex;align-items:center;gap:3px;font-size:.6rem;font-weight:500;padding:3px 7px;border-radius:var(--r-pill)}
+.kpi-trend.up{background:rgba(16,185,129,.1);color:var(--emerald)}
+.kpi-trend.down{background:rgba(244,63,94,.1);color:var(--rose)}
+.kpi-trend.flat{background:rgba(107,114,128,.1);color:var(--text-muted)}
+.kpi-value{font-size:1.9rem;font-weight:600;line-height:1;margin-bottom:3px}
+.kpi-label{font-size:.8rem;color:var(--text-muted)}
+.kpi-bar{margin-top:12px;height:3px;background:rgba(0,0,0,.06);border-radius:99px;overflow:hidden}
+.kpi-fill{height:100%;border-radius:99px}
+
+.rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.rev-card{border-radius:var(--r-xl);padding:22px 26px;box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.rev-card.dark{background:linear-gradient(135deg,var(--brand-deep),var(--brand));color:#fff}
+.rev-card.light{background:var(--card);border:1px solid var(--border)}
+.rev-card::after{content:'';position:absolute;right:-20px;top:-20px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.06)}
+.rev-label{font-size:.8rem;opacity:.65;margin-bottom:5px;font-weight:500}
+.rev-value{font-size:1.65rem;font-weight:600;line-height:1.15}
+.rev-unit{font-size:.8rem;opacity:.55;font-weight:400;margin-left:3px}
+.rev-icon{font-size:2.25rem;opacity:.15}
+.rev-delta{margin-top:10px;display:flex;align-items:center;gap:5px;font-size:.7rem;opacity:.6}
+
+.tbl-card{background:var(--card);border-radius:var(--r-xl);box-shadow:var(--shadow-sm);border:1px solid var(--border);overflow:hidden}
+.tbl-head{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.tbl-title{font-size:.9375rem;font-weight:600}
+.tbl-cta{font-size:.8rem;color:var(--brand);cursor:pointer;font-weight:500}
+table.dt{width:100%;border-collapse:collapse}
+table.dt thead th{padding:9px 18px;font-size:.6rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);background:var(--canvas);border-bottom:1px solid var(--border);text-align:left}
+table.dt tbody td{padding:13px 18px;font-size:.875rem;border-bottom:1px solid var(--border)}
+table.dt tbody tr:last-child td{border-bottom:none}
+table.dt tbody tr:hover td{background:var(--canvas)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:var(--r-pill);font-size:.7rem;font-weight:500}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;display:block}
+.badge.actif{background:rgba(16,185,129,.1);color:var(--emerald)}
+.badge.attente{background:rgba(245,158,11,.1);color:var(--amber)}
+.badge.refuse{background:rgba(244,63,94,.1);color:var(--rose)}
+.act-btn{width:27px;height:27px;border-radius:var(--r-sm);border:1px solid var(--border-mid);background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:.7rem;color:var(--text-muted);transition:all .15s}
+.act-btn:hover{background:var(--brand-glass);color:var(--brand);border-color:var(--brand)}
+.act-btn.del:hover{background:rgba(244,63,94,.08);color:var(--rose);border-color:var(--rose)}
+
+/* ── FORMS ── */
+.fp{max-width:840px;margin:0 auto}
+.fp-hdr{margin-bottom:22px}
+.fp-title{font-size:1.375rem;font-weight:600;margin-bottom:3px}
+.fp-sub{font-size:.875rem;color:var(--text-muted)}
+
+.fs{background:var(--card);border-radius:var(--r-xl);padding:22px 26px;margin-bottom:14px;box-shadow:var(--shadow-sm);border:1px solid var(--border)}
+.fs.dark-s{background:#13122a;border-color:transparent}
+.fs.sim-s{background:linear-gradient(135deg,rgba(67,67,143,.04),rgba(67,67,143,.08));border:1.5px solid rgba(67,67,143,.15)}
+.fs.upload-s{background:var(--card);border:1.5px dashed var(--border-mid)}
+
+.s-head{display:flex;align-items:center;gap:13px;margin-bottom:18px;padding-bottom:15px;border-bottom:1px solid var(--border)}
+.dark-s .s-head{border-bottom-color:rgba(255,255,255,.07)}
+.sim-s .s-head{border-bottom-color:rgba(67,67,143,.12)}
+.s-num{width:33px;height:33px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:600;flex-shrink:0;color:#fff}
+.s-ttl{font-size:.9375rem;font-weight:600}
+.dark-s .s-ttl{color:rgba(255,255,255,.9)}
+.s-desc{font-size:.8rem;color:var(--text-muted);margin-top:1px}
+.dark-s .s-desc{color:rgba(255,255,255,.35)}
+.s-ico{margin-left:auto;font-size:1.15rem;color:rgba(0,0,0,.1)}
+.dark-s .s-ico{color:rgba(255,255,255,.1)}
+
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg .s2{grid-column:span 2}
+.fg-3{grid-template-columns:1fr 1fr 1fr}
+.fl{display:flex;flex-direction:column;gap:14px}
+
+.fl-lbl{display:block;font-size:.625rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--text-muted);margin-bottom:5px}
+.dark-s .fl-lbl{color:rgba(255,255,255,.3)}
+
+.fi{width:100%;background:var(--canvas);border:1.5px solid var(--border-mid);border-radius:var(--r-md);padding:10px 14px;font-family:'Fredoka',sans-serif;font-size:.9375rem;color:var(--text);outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
+.fi:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(67,67,143,.1);background:var(--card)}
+.fi::placeholder{color:var(--text-faint)}
+.fi:disabled,.fi[readonly]{background:rgba(0,0,0,.04);color:var(--text-faint);cursor:not-allowed}
+.dark-s .fi{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08);color:rgba(255,255,255,.9)}
+.dark-s .fi:focus{border-color:var(--brand-light);box-shadow:0 0 0 3px rgba(67,67,143,.25)}
+select.fi{cursor:pointer}
+textarea.fi{resize:vertical;min-height:80px}
+
+.rib-row{display:grid;grid-template-columns:1fr 1fr 2fr .5fr;gap:8px}
+.rib-row .fi{text-align:center;font-family:monospace;font-size:.875rem}
+
+.chk-grp{display:flex;gap:14px;background:var(--canvas);padding:10px 14px;border-radius:var(--r-md);border:1.5px solid var(--border-mid)}
+.chk-it{display:flex;align-items:center;gap:7px;font-size:.875rem;cursor:pointer;color:var(--text-muted)}
+.chk-it input{accent-color:var(--brand);cursor:pointer}
+
+.sim-result{background:var(--brand);color:#fff;border-radius:var(--r-xl);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.sim-res-lbl{font-size:.75rem;opacity:.65;margin-bottom:3px}
+.sim-res-val{font-size:2.1rem;font-weight:600}
+
+.amort-wrap{background:#fff;border-radius:var(--r-lg);padding:18px;margin-top:14px;overflow:hidden}
+.amort-cap{font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-faint);font-weight:500;margin-bottom:10px}
+table.amort{width:100%;border-collapse:collapse}
+table.amort thead th{padding:7px 10px;font-size:.6rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);background:var(--canvas);border-bottom:1px solid var(--border);text-align:left}
+table.amort tbody td{padding:7px 10px;font-size:.8rem;border-bottom:1px solid var(--border)}
+table.amort tbody tr:last-child td{border-bottom:none}
+
+.upload-row{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:var(--canvas);border-radius:var(--r-md);border:1px solid var(--border);margin-bottom:8px;font-size:.875rem}
+.upload-row:last-of-type{margin-bottom:0}
+
+.sub-btn{width:100%;background:linear-gradient(135deg,var(--brand),var(--brand-light));color:#fff;border:none;border-radius:var(--r-xl);padding:15px;font-family:'Fredoka',sans-serif;font-size:1rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:var(--shadow-brand);transition:transform .18s,box-shadow .18s;margin-bottom:32px;margin-top:4px}
+.sub-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(67,67,143,.4)}
+.pdf-btn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:var(--rose);color:#fff;border:none;border-radius:var(--r-md);padding:8px 16px;font-family:'Fredoka',sans-serif;font-size:.8rem;font-weight:500;cursor:pointer;transition:all .18s}
+.pdf-btn:hover{opacity:.9;transform:translateY(-1px)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .38s ease both}
+.fu2{animation:fadeUp .38s ease .07s both}
+.fu3{animation:fadeUp .38s ease .14s both}
+.fu4{animation:fadeUp .38s ease .21s both}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-ring"></div>
+  <span class="loader-text">Chargement...</span>
+</div>
+
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="sidebar-logo">mokémoké</span>
+      <span class="sidebar-badge">Administration Centrale</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-group-label">Analytique</span>
+      <div class="nav-item active" id="nav-dashboard" onclick="go('dashboard')">
+        <i class="fas fa-chart-pie ni"></i>Dashboard Admin
+      </div>
+
+      <span class="nav-group-label">Gestion Crédit</span>
+      <div class="nav-item" id="nav-nouveau-dossier" onclick="go('nouveau-dossier')">
+        <i class="fas fa-file-medical ni"></i>Nouveau Dossier
+      </div>
+      <div class="nav-item" id="nav-liste-dossier" onclick="go('liste-dossier')">
+        <i class="fas fa-folder-tree ni"></i>Liste Dossiers
+      </div>
+      <div class="nav-item" id="nav-editer-mandat" onclick="go('editer-mandat')">
+        <i class="fas fa-file-signature ni"></i>Editer Mandat
+      </div>
+
+      <span class="nav-group-label">Partenaires</span>
+      <div class="nav-item" id="nav-creer-partenaire-fin" onclick="go('creer-partenaire-fin')">
+        <i class="fas fa-university ni"></i>Créer Partenaire Fin
+      </div>
+      <div class="nav-item" id="nav-creer-partenaire-ent" onclick="go('creer-partenaire-ent')">
+        <i class="fas fa-building ni"></i>Créer Partenaire Ent
+      </div>
+      <div class="nav-item" id="nav-liste-partenaire-fin" onclick="go('liste-partenaire-fin')">
+        <i class="fas fa-list-check ni"></i>Liste Partenaires Fin
+      </div>
+      <div class="nav-item" id="nav-liste-partenaire-ent" onclick="go('liste-partenaire-ent')">
+        <i class="fas fa-list-ul ni"></i>Liste Partenaires Ent
+      </div>
+
+      <span class="nav-group-label">Équipe</span>
+      <div class="nav-item" id="nav-creer-agent" onclick="go('creer-agent')">
+        <i class="fas fa-user-plus ni"></i>Créer Agent
+      </div>
+      <div class="nav-item" id="nav-liste-agent" onclick="go('liste-agent')">
+        <i class="fas fa-users-gear ni"></i>Liste Agents
+      </div>
+
+      <span class="nav-group-label">Système</span>
+      <div class="nav-item" id="nav-parametres" onclick="go('parametres')">
+        <i class="fas fa-cog ni"></i>Paramètres
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="s-avatar">FO</div>
+        <div>
+          <div class="s-name">Fin Ouele</div>
+          <div class="s-role">Super Admin</div>
+        </div>
+        <i class="fas fa-ellipsis-h" style="margin-left:auto;color:rgba(255,255,255,.25);font-size:.7rem;cursor:pointer"></i>
+      </div>
+      <button class="sidebar-logout" onclick="window.location.href='login.html'">
+        <i class="fas fa-sign-out-alt"></i>Déconnexion
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span class="bc-parent">mokémoké</span>
+        <span class="bc-sep">/</span>
+        <span class="bc-current" id="bc">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <div class="date-range">
+          <i class="fas fa-calendar-alt" style="font-size:.7rem;color:var(--text-faint)"></i>
+          <input type="date" value="2026-03-01">
+          <span style="color:var(--text-faint);font-size:.75rem">→</span>
+          <input type="date" value="2026-03-31">
+        </div>
+        <button class="t-btn"><i class="fas fa-search"></i></button>
+        <button class="t-btn"><i class="fas fa-bell"></i><span class="notif-dot"></span></button>
+        <div class="t-avatar">FO</div>
+      </div>
+    </header>
+    <main class="page-content" id="page"></main>
+  </div>
+</div>
+
+<script>
+const LABELS = {
+  'dashboard':'Dashboard','nouveau-dossier':'Nouveau Dossier',
+  'liste-dossier':'Liste Dossiers','editer-mandat':'Editer Mandat',
+  'creer-partenaire-fin':'Créer Partenaire Financier',
+  'creer-partenaire-ent':'Créer Partenaire Entreprise',
+  'liste-partenaire-fin':'Liste Partenaires Fin',
+  'liste-partenaire-ent':'Liste Partenaires Ent',
+  'creer-agent':'Créer Agent','liste-agent':'Liste Agents','parametres':'Paramètres'
+};
+
+function showLoader(cb){
+  const l=document.getElementById('loader');
+  l.style.display='flex';
+  setTimeout(()=>{l.style.display='none';if(cb)cb();},380);
+}
+
+function go(view){
+  showLoader(()=>{
+    document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+    const el=document.getElementById('nav-'+view);
+    if(el)el.classList.add('active');
+    document.getElementById('bc').innerText=LABELS[view]||view;
+    document.getElementById('page').innerHTML=render(view);
+  });
+}
+
+function render(v){
+  switch(v){
+    case 'dashboard':return dashboard();
+    case 'nouveau-dossier':return dossier();
+    case 'creer-partenaire-fin':return formFin();
+    case 'creer-partenaire-ent':return formEnt();
+    case 'creer-agent':return formAgent();
+    case 'liste-partenaire-fin':return table('finance');
+    case 'liste-partenaire-ent':return table('entreprise');
+    case 'liste-agent':return table('agent');
+    case 'liste-dossier':return table('dossier');
+    case 'editer-mandat':return mandat();
+    case 'parametres':return settings();
+    default:return`<div style="padding:60px;text-align:center;color:var(--text-faint)">Page en développement...</div>`;
+  }
+}
+
+/* ── DASHBOARD ── */
+function dashboard(){return`
+<div class="db-header fu">
+  <div>
+    <div class="db-title">Bonjour, Fin 👋</div>
+    <div class="db-sub">Aperçu de l'activité — Mars 2026</div>
+  </div>
+  <div class="period-wrap">
+    <button class="period-btn" onclick="setPeriod(this)">7j</button>
+    <button class="period-btn active" onclick="setPeriod(this)">30j</button>
+    <button class="period-btn" onclick="setPeriod(this)">90j</button>
+  </div>
+</div>
+
+<div class="kpi-grid fu2">
+  <div class="kpi-card">
+    <div class="kpi-accent" style="background:var(--brand)"></div>
+    <div class="kpi-top">
+      <div class="kpi-icon" style="background:var(--brand-glass);color:var(--brand)"><i class="fas fa-folder"></i></div>
+      <div class="kpi-trend up"><i class="fas fa-arrow-up" style="font-size:.45rem"></i>+12%</div>
+    </div>
+    <div class="kpi-value">1 284</div>
+    <div class="kpi-label">Dossiers ce mois</div>
+    <div class="kpi-bar"><div class="kpi-fill" style="width:72%;background:var(--brand)"></div></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-accent" style="background:var(--emerald)"></div>
+    <div class="kpi-top">
+      <div class="kpi-icon" style="background:rgba(16,185,129,.1);color:var(--emerald)"><i class="fas fa-check-circle"></i></div>
+      <div class="kpi-trend up"><i class="fas fa-arrow-up" style="font-size:.45rem"></i>+8%</div>
+    </div>
+    <div class="kpi-value" style="color:var(--emerald)">856</div>
+    <div class="kpi-label">Dossiers acceptés</div>
+    <div class="kpi-bar"><div class="kpi-fill" style="width:67%;background:var(--emerald)"></div></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-accent" style="background:var(--amber)"></div>
+    <div class="kpi-top">
+      <div class="kpi-icon" style="background:rgba(245,158,11,.1);color:var(--amber)"><i class="fas fa-clock"></i></div>
+      <div class="kpi-trend flat"><i class="fas fa-minus" style="font-size:.45rem"></i>0%</div>
+    </div>
+    <div class="kpi-value" style="color:var(--amber)">312</div>
+    <div class="kpi-label">En attente validation</div>
+    <div class="kpi-bar"><div class="kpi-fill" style="width:24%;background:var(--amber)"></div></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-accent" style="background:var(--rose)"></div>
+    <div class="kpi-top">
+      <div class="kpi-icon" style="background:rgba(244,63,94,.1);color:var(--rose)"><i class="fas fa-times-circle"></i></div>
+      <div class="kpi-trend down"><i class="fas fa-arrow-down" style="font-size:.45rem"></i>-3%</div>
+    </div>
+    <div class="kpi-value" style="color:var(--rose)">116</div>
+    <div class="kpi-label">Dossiers refusés</div>
+    <div class="kpi-bar"><div class="kpi-fill" style="width:9%;background:var(--rose)"></div></div>
+  </div>
+</div>
+
+<div class="rev-grid fu3">
+  <div class="rev-card dark">
+    <div>
+      <div class="rev-label">Chiffre d'affaires total crédit</div>
+      <div class="rev-value">452 000 000<span class="rev-unit">CFA</span></div>
+      <div class="rev-delta"><i class="fas fa-arrow-up"></i>+18% vs mois précédent</div>
+    </div>
+    <i class="fas fa-sack-dollar rev-icon"></i>
+  </div>
+  <div class="rev-card light">
+    <div>
+      <div class="rev-label" style="color:var(--brand)">Commissions MokéMoké</div>
+      <div class="rev-value" style="color:var(--brand)">67 800 000<span class="rev-unit" style="color:var(--text-muted)">CFA</span></div>
+      <div class="rev-delta" style="color:var(--emerald)"><i class="fas fa-arrow-up"></i>+22% vs mois précédent</div>
+    </div>
+    <i class="fas fa-percent rev-icon" style="color:var(--brand);opacity:.08"></i>
+  </div>
+</div>
+
+<div class="tbl-card fu4">
+  <div class="tbl-head">
+    <div class="tbl-title">Activités récentes — Top Partenaires</div>
+    <span class="tbl-cta" onclick="go('liste-partenaire-fin')">Voir tout <i class="fas fa-arrow-right" style="font-size:.65rem"></i></span>
+  </div>
+  <table class="dt">
+    <thead><tr><th>Partenaire</th><th>Type</th><th>Dossiers</th><th>Volume</th><th>Statut</th><th>Actions</th></tr></thead>
+    <tbody>
+      <tr><td><strong>BGFI Bank RDC</strong></td><td><span style="color:var(--sky);font-size:.75rem">Banque</span></td><td>124</td><td><strong>45 000 000 CFA</strong></td><td><span class="badge actif">Actif</span></td><td><button class="act-btn"><i class="fas fa-eye"></i></button> <button class="act-btn"><i class="fas fa-edit"></i></button></td></tr>
+      <tr><td><strong>AssurSwap</strong></td><td><span style="color:var(--orange);font-size:.75rem">Microfinance</span></td><td>89</td><td><strong>32 400 000 CFA</strong></td><td><span class="badge actif">Actif</span></td><td><button class="act-btn"><i class="fas fa-eye"></i></button> <button class="act-btn"><i class="fas fa-edit"></i></button></td></tr>
+      <tr><td><strong>Equity BCDC</strong></td><td><span style="color:var(--sky);font-size:.75rem">Banque</span></td><td>67</td><td><strong>28 100 000 CFA</strong></td><td><span class="badge attente">En attente</span></td><td><button class="act-btn"><i class="fas fa-eye"></i></button> <button class="act-btn"><i class="fas fa-edit"></i></button></td></tr>
+      <tr><td><strong>Advans Banque</strong></td><td><span style="color:var(--sky);font-size:.75rem">Banque</span></td><td>43</td><td><strong>18 600 000 CFA</strong></td><td><span class="badge actif">Actif</span></td><td><button class="act-btn"><i class="fas fa-eye"></i></button> <button class="act-btn"><i class="fas fa-edit"></i></button></td></tr>
+      <tr><td><strong>FINCA RDC</strong></td><td><span style="color:var(--orange);font-size:.75rem">Microfinance</span></td><td>28</td><td><strong>9 200 000 CFA</strong></td><td><span class="badge refuse">Suspendu</span></td><td><button class="act-btn"><i class="fas fa-eye"></i></button> <button class="act-btn del"><i class="fas fa-trash"></i></button></td></tr>
+    </tbody>
+  </table>
+</div>`;}
+
+function setPeriod(btn){btn.closest('.period-wrap').querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+
+/* ── SIMULATOR ── */
+function updateSimulation(){
+  const f=parseFloat(document.getElementById('sf')?.value)||0;
+  const a=parseFloat(document.getElementById('sa')?.value)||0;
+  const d=parseInt(document.getElementById('sd')?.value)||12;
+  const ins=f*.01,cr=(f-a)+ins;
+  const aEl=document.getElementById('ra'),cEl=document.getElementById('rc'),tb=document.getElementById('tb');
+  if(aEl)aEl.innerText=Math.round(ins).toLocaleString()+' CFA';
+  if(cEl)cEl.innerText=Math.round(cr).toLocaleString()+' CFA';
+  if(cr>0&&tb){
+    const i=0.13/12,m=(cr*i)/(1-Math.pow(1+i,-d));
+    let h='',r=cr;
+    for(let n=1;n<=d;n++){const ii=r*i,p=m-ii;r-=p;if(n===d)r=0;h+=`<tr><td>${n}</td><td><strong>${Math.round(m).toLocaleString()}</strong></td><td>${Math.round(p).toLocaleString()}</td><td style="color:var(--rose)">${Math.round(ii).toLocaleString()}</td><td style="color:var(--brand);font-weight:600">${Math.round(Math.abs(r)).toLocaleString()}</td></tr>`;}
+    tb.innerHTML=h;
+  }
+}
+
+/* ── NOUVEAU DOSSIER ── */
+function dossier(){return`
+<div class="fp">
+  <div class="fp-hdr fu"><div class="fp-title">Nouveau dossier de crédit</div><div class="fp-sub">Remplissez toutes les sections pour soumettre le dossier à la banque partenaire</div></div>
+
+  <div class="fs fu">
+    <div class="s-head"><div class="s-num" style="background:var(--brand)">1</div><div><div class="s-ttl">Identification du commerçant</div><div class="s-desc">Informations sur le marchand demandeur</div></div><i class="fas fa-store s-ico"></i></div>
+    <div class="fg">
+      <div><label class="fl-lbl">Nom / Enseigne</label><input class="fi" type="text" placeholder="Ex: Samsung Store Kinshasa"></div>
+      <div><label class="fl-lbl">Contact vendeur</label><input class="fi" type="tel" placeholder="+243..."></div>
+      <div><label class="fl-lbl">Ville / Quartier</label><input class="fi" type="text" placeholder="Ex: Kinshasa, Gombe"></div>
+      <div class="s2"><label class="fl-lbl">Adresse physique</label><input class="fi" type="text" placeholder="N°, Avenue, Référence..."></div>
+      <div class="s2"><label class="fl-lbl">RIB du commerçant</label><div class="rib-row"><input class="fi" placeholder="Banque" maxlength="5"><input class="fi" placeholder="Guichet" maxlength="5"><input class="fi" placeholder="N° Compte" maxlength="11" style="color:var(--brand);font-weight:600"><input class="fi" placeholder="Clé" maxlength="2"></div></div>
+    </div>
+  </div>
+
+  <div class="fs fu2">
+    <div class="s-head"><div class="s-num" style="background:#6366f1">2</div><div><div class="s-ttl">KYC Client — Connaissance Client</div><div class="s-desc">Identité et situation professionnelle du demandeur</div></div><i class="fas fa-id-card s-ico"></i></div>
+    <div class="fg">
+      <div class="s2"><label class="fl-lbl">Nom & Prénom complet</label><input class="fi" type="text" placeholder="Ex: DUPONT Jean-Marie"></div>
+      <div><label class="fl-lbl">Date & Lieu de naissance</label><input class="fi" type="text" placeholder="JJ/MM/AAAA — Lieu"></div>
+      <div><label class="fl-lbl">Nature de la pièce</label><div class="chk-grp"><label class="chk-it"><input type="checkbox"> CNI</label><label class="chk-it"><input type="checkbox"> Passeport</label><label class="chk-it"><input type="checkbox"> Séjour</label></div></div>
+      <div><label class="fl-lbl">N° de la pièce</label><input class="fi" type="text" placeholder="Numéro d'identité"></div>
+      <div><label class="fl-lbl">Date d'expiration</label><input class="fi" type="date"></div>
+      <div class="s2"><label class="fl-lbl">Adresse résidentielle</label><input class="fi" type="text" placeholder="Adresse complète"></div>
+      <div><label class="fl-lbl">Employeur</label><input class="fi" type="text"></div>
+      <div><label class="fl-lbl">Profession</label><input class="fi" type="text"></div>
+      <div><label class="fl-lbl">Revenu mensuel net</label><input class="fi" type="number" placeholder="Montant en CFA"></div>
+      <div><label class="fl-lbl">Ancienneté</label><input class="fi" type="text" placeholder="Ex: 3 ans"></div>
+    </div>
+  </div>
+
+  <div class="fs fu3">
+    <div class="s-head"><div class="s-num" style="background:var(--sky)">3</div><div><div class="s-ttl">Coordonnées bancaires client</div><div class="s-desc">Compte pour les prélèvements de remboursement</div></div><i class="fas fa-university s-ico"></i></div>
+    <div class="fg">
+      <div><label class="fl-lbl">Banque / EMF</label><select class="fi"><option>— Choisir —</option><option>BGFI Bank RDC</option><option>Equity BCDC</option><option>Rawbank</option><option>Ecobank</option><option>Advans Banque</option><option>FINCA RDC</option></select></div>
+      <div><label class="fl-lbl">Agence</label><input class="fi" type="text" placeholder="Nom ou code agence"></div>
+      <div class="s2"><label class="fl-lbl">Numéro de compte (RIB)</label><div class="rib-row"><input class="fi" placeholder="Banque" maxlength="5"><input class="fi" placeholder="Guichet" maxlength="5"><input class="fi" placeholder="N° Compte" maxlength="11" style="color:var(--brand);font-weight:600"><input class="fi" placeholder="Clé" maxlength="2"></div></div>
+    </div>
+  </div>
+
+  <div class="fs sim-s fu4">
+    <div class="s-head"><div class="s-num" style="background:var(--brand)">4</div><div><div class="s-ttl">Simulateur financement — TAEG 13%</div><div class="s-desc">Mensualités et tableau d'amortissement</div></div><i class="fas fa-calculator" style="margin-left:auto;font-size:1.1rem;color:rgba(67,67,143,.2)"></i></div>
+    <div class="fg">
+      <div class="s2"><label class="fl-lbl">Objet de l'achat</label><input class="fi" id="sim-objet" type="text" placeholder="Ex: Réfrigérateur Samsung 450L..."></div>
+      <div><label class="fl-lbl">Montant facture proforma</label><input class="fi" id="sf" type="number" placeholder="0 CFA" oninput="updateSimulation()"></div>
+      <div><label class="fl-lbl">Apport personnel</label><input class="fi" id="sa" type="number" value="0" oninput="updateSimulation()"></div>
+      <div><label class="fl-lbl">Durée (mois)</label><select class="fi" id="sd" onchange="updateSimulation()"><option value="6">6 Mois</option><option value="12" selected>12 Mois</option><option value="24">24 Mois</option></select></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(245,158,11,.06);border-radius:var(--r-md);border:1px solid rgba(245,158,11,.2)">
+        <i class="fas fa-shield-alt" style="color:var(--amber)"></i>
+        <div><div style="font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-weight:500">Assurance (1%)</div><div style="font-size:1.1rem;font-weight:600;color:var(--amber)" id="ra">0 CFA</div></div>
+      </div>
+    </div>
+    <div class="sim-result"><div><div class="sim-res-lbl">Crédit Net à Financer</div><div class="sim-res-val" id="rc">0 CFA</div></div><i class="fas fa-coins" style="font-size:1.8rem;opacity:.25"></i></div>
+    <div class="amort-wrap">
+      <div class="amort-cap">Tableau d'amortissement estimatif</div>
+      <div style="overflow-x:auto"><table class="amort"><thead><tr><th>Mois</th><th>Mensualité</th><th>Principal</th><th>Intérêts</th><th>Restant dû</th></tr></thead><tbody id="tb"><tr><td colspan="5" style="padding:20px;text-align:center;color:var(--text-faint);font-style:italic">Saisissez un montant pour générer le tableau</td></tr></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="fs upload-s fu">
+    <div class="s-head" style="margin-bottom:14px;padding-bottom:0;border-bottom:none"><div class="s-num" style="background:var(--text-muted)">5</div><div><div class="s-ttl">Pièces Jointes</div><div class="s-desc">Documents PDF requis</div></div><i class="fas fa-paperclip s-ico"></i></div>
+    <div class="upload-row"><span>📄 Pièce d'identité</span><input type="file" style="font-size:.75rem"></div>
+    <div class="upload-row"><span>🧾 Facture proforma</span><input type="file" style="font-size:.75rem"></div>
+    <div class="upload-row"><span>✍️ Mandat signé par le client</span><input type="file" style="font-size:.75rem"></div>
+    <div class="upload-row" style="margin-bottom:0"><span>🏦 RIB client</span><input type="file" style="font-size:.75rem"></div>
+    <button class="pdf-btn"><i class="fas fa-file-pdf"></i>Télécharger le Mandat PDF</button>
+  </div>
+
+  <div class="fs dark-s fu2">
+    <div class="s-head"><div class="s-num" style="background:rgba(255,255,255,.1)">6</div><div><div class="s-ttl">Réservé à l'administration MokéMoké</div><div class="s-desc">Validation finale avant transmission</div></div><i class="fas fa-lock s-ico"></i></div>
+    <div class="fg">
+      <div><label class="fl-lbl">Vérifié par</label><input class="fi" type="text" placeholder="Nom de l'agent"></div>
+      <div><label class="fl-lbl">Date</label><input class="fi" type="text" value="29 / 03 / 2026"></div>
+      <div class="s2"><label class="fl-lbl">Statut du dossier</label><div style="display:flex;gap:18px;margin-top:6px"><label style="display:flex;align-items:center;gap:8px;font-size:.875rem;color:rgba(255,255,255,.7);cursor:pointer"><input type="radio" name="st" checked style="accent-color:var(--emerald)">Complet</label><label style="display:flex;align-items:center;gap:8px;font-size:.875rem;color:rgba(255,255,255,.7);cursor:pointer"><input type="radio" name="st" style="accent-color:var(--amber)">Incomplet</label><label style="display:flex;align-items:center;gap:8px;font-size:.875rem;color:rgba(255,255,255,.7);cursor:pointer"><input type="radio" name="st" style="accent-color:var(--rose)">Refusé</label></div></div>
+      <div class="s2"><label class="fl-lbl">Motif</label><textarea class="fi" rows="3" placeholder="Préciser si incomplet ou refusé..."></textarea></div>
+    </div>
+  </div>
+
+  <button class="sub-btn fu3"><i class="fas fa-paper-plane" style="margin-right:9px"></i>Transmettre le dossier à la banque</button>
+</div>`;}
+
+/* ── TABLES ── */
+function table(type){
+  const cfgs={
+    finance:   {h:['ID','Type','Nom','Pays','Ville','Contact','Statut','Actions'],  t:'Partenaires Financiers',  cta:'creer-partenaire-fin'},
+    entreprise:{h:['ID','Enseigne','Secteur','Pays','Ville','Statut','Actions'],    t:'Partenaires Entreprises', cta:'creer-partenaire-ent'},
+    agent:     {h:['ID','Username','Rôle','Nom','Prénom','Statut','Actions'],       t:'Agents MokéMoké',         cta:'creer-agent'},
+    dossier:   {h:['Réf.','Client','Objet','Montant','Banque','Statut','Action'],   t:'Dossiers de Crédit',      cta:'nouveau-dossier'}
+  };
+  const c=cfgs[type]||{h:[],t:'Liste',cta:''};
+  return`
+  <div class="fp-hdr fu"><div class="fp-title">${c.t}</div><div class="fp-sub">Gestion et suivi</div></div>
+  <div class="tbl-card fu2">
+    <div class="tbl-head"><div class="tbl-title">${c.t}</div><span onclick="go('${c.cta}')" style="font-size:.8rem;background:var(--brand);color:#fff;padding:6px 14px;border-radius:var(--r-pill);cursor:pointer;font-weight:500"><i class="fas fa-plus" style="margin-right:5px"></i>Ajouter</span></div>
+    <table class="dt">
+      <thead><tr>${c.h.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>
+        <tr><td>PAR-001</td><td><span style="color:var(--sky);font-size:.75rem">Banque</span></td><td><strong>BGFI Bank</strong></td><td>RDC</td><td>Kinshasa</td><td>+243 89...</td><td><span class="badge actif">Actif</span></td><td><button class="act-btn"><i class="fas fa-eye"></i></button> <button class="act-btn"><i class="fas fa-edit"></i></button> <button class="act-btn del"><i class="fas fa-trash"></i></button></td></tr>
+        <tr><td>PAR-002</td><td><span style="color:var(--orange);font-size:.75rem">Microfinance</span></td><td><strong>FINCA RDC</strong></td><td>RDC</td><td>Lubumbashi</td><td>+243 97...</td><td><span class="badge attente">En attente</span></td><td><button class="act-btn"><i class="fas fa-eye"></i></button> <button class="act-btn"><i class="fas fa-edit"></i></button> <button class="act-btn del"><i class="fas fa-trash"></i></button></td></tr>
+      </tbody>
+    </table>
+  </div>`;}
+
+/* ── PARTNER FORMS ── */
+function formFin(){return`<div class="fp">
+  <div class="fp-hdr fu">
+    <div class="fp-title">Créer un Partenaire Financier</div>
+    <div class="fp-sub">Enregistrement d'une nouvelle institution bancaire ou EMF</div>
+  </div>
+
+  <div class="fs fu2">
+    <div class="s-head"><div class="s-num" style="background:var(--sky)"><i class="fas fa-id-card"></i></div><div><div class="s-ttl">Identifiants du dossier</div></div></div>
+    <div class="fg">
+      <div><label class="fl-lbl">ID Partenaire</label><input class="fi" value="FIN-2026-XXXX" readonly style="font-family:monospace;font-weight:700;color:var(--brand);cursor:not-allowed;opacity:.8"></div>
+      <div><label class="fl-lbl">Type de Partenaire</label><select class="fi"><option value="" disabled selected>Choisir...</option><option value="banque">Banque</option><option value="microfinance">Microfinance</option></select></div>
+      <div><label class="fl-lbl">Profil Utilisateur</label><input class="fi" value="Admin" readonly style="cursor:not-allowed;opacity:.7;font-weight:600"></div>
+    </div>
+  </div>
+
+  <div class="fs fu2" style="margin-top:16px">
+    <div class="s-head"><div class="s-num" style="background:var(--brand)"><i class="fas fa-university"></i></div><div><div class="s-ttl">Informations de l'institution</div></div></div>
+    <div class="fg">
+      <div><label class="fl-lbl">Nom / Enseigne</label><input class="fi" placeholder="Ex: BGFI Bank RDC" required></div>
+      <div><label class="fl-lbl">Secteur d'activité</label><input class="fi" value="Banque et Finance" placeholder="Ex: Services Financiers"></div>
+      <div><label class="fl-lbl">Pays</label><input class="fi" placeholder="Ex: RDC"></div>
+      <div><label class="fl-lbl">Ville</label><input class="fi" placeholder="Ex: Kinshasa"></div>
+      <div><label class="fl-lbl">Commune</label><input class="fi" placeholder="Ex: Gombe"></div>
+      <div><label class="fl-lbl">Contact (Tél. / Email)</label><input class="fi" placeholder="+243... / contact@banque.com" required></div>
+      <div class="s2"><label class="fl-lbl">Adresse Physique (Siège)</label><input class="fi" placeholder="N°, Boulevard, Référence..."></div>
+    </div>
+  </div>
+
+  <div class="fs fu2" style="margin-top:16px">
+    <div class="s-head"><div class="s-num" style="background:var(--emerald)"><i class="fas fa-landmark"></i></div><div><div class="s-ttl">Information de Règlement</div></div></div>
+    <div class="fg">
+      <div><label class="fl-lbl">Banque de Règlement</label><input class="fi" placeholder="Nom de la banque pour les flux"></div>
+      <div class="s2"><label class="fl-lbl">RIB du Partenaire (24 caractères)</label><div class="rib-row"><input class="fi" placeholder="Code Banque" maxlength="5"><input class="fi" placeholder="Guichet" maxlength="5"><input class="fi" placeholder="N° Compte" maxlength="11" style="color:var(--brand);font-weight:700"><input class="fi" placeholder="Clé" maxlength="2"></div></div>
+    </div>
+  </div>
+
+  <button class="sub-btn fu3" style="margin-top:24px"><i class="fas fa-plus-circle" style="margin-right:8px"></i>Enregistrer le Partenaire Financier</button>
+</div>`;}
+
+function formEnt(){return`<div class="fp">
+  <div class="fp-hdr fu">
+    <div class="fp-title">Créer un Partenaire Entreprise</div>
+    <div class="fp-sub">Remplissez les informations pour configurer le compte partenaire</div>
+  </div>
+
+  <div class="fs fu2">
+    <div class="s-head"><div class="s-num" style="background:var(--amber)"><i class="fas fa-id-badge"></i></div><div><div class="s-ttl">Identifiants du compte</div></div></div>
+    <div class="fg">
+      <div><label class="fl-lbl">ID Partenaire</label><input class="fi" value="ENT-2026-0045" readonly style="font-family:monospace;font-weight:700;color:var(--brand);cursor:not-allowed;opacity:.8"></div>
+      <div><label class="fl-lbl">Username</label><input class="fi" placeholder="Ex: samsung_rdc" required></div>
+      <div><label class="fl-lbl">Type Profil</label><input class="fi" value="Super Admin" readonly style="cursor:not-allowed;opacity:.7;font-weight:600"></div>
+    </div>
+  </div>
+
+  <div class="fs fu2" style="margin-top:16px">
+    <div class="s-head"><div class="s-num" style="background:var(--brand)"><i class="fas fa-briefcase"></i></div><div><div class="s-ttl">Informations de l'entreprise</div></div></div>
+    <div class="fg">
+      <div><label class="fl-lbl">Nom / Enseigne</label><input class="fi" placeholder="Nom officiel de l'entreprise" required></div>
+      <div><label class="fl-lbl">Secteur d'activité</label><select class="fi"><option value="" disabled selected>Choisir un secteur...</option><option>Commerce de détail</option><option>Électronique / Informatique</option><option>Automobile</option><option>Assurance</option><option>Énergie / Solaire</option></select></div>
+      <div><label class="fl-lbl">Pays</label><input class="fi" placeholder="Ex: RDC"></div>
+      <div><label class="fl-lbl">Ville</label><input class="fi" placeholder="Ex: Kinshasa"></div>
+      <div><label class="fl-lbl">Commune</label><input class="fi" placeholder="Ex: Lemba"></div>
+      <div><label class="fl-lbl">Contact (Téléphone)</label><input class="fi" type="tel" placeholder="+243..." required></div>
+      <div><label class="fl-lbl">Mail</label><input class="fi" type="email" placeholder="contact@entreprise.com" required></div>
+      <div class="s2"><label class="fl-lbl">Adresse Physique</label><input class="fi" placeholder="N°, Avenue, Quartier..."></div>
+    </div>
+  </div>
+
+  <div class="fs fu2" style="margin-top:16px">
+    <div class="s-head"><div class="s-num" style="background:var(--sky)"><i class="fas fa-landmark"></i></div><div><div class="s-ttl">Information de Règlement</div></div></div>
+    <div class="fg">
+      <div><label class="fl-lbl">Banque de l'Entreprise</label><input class="fi" placeholder="Ex: Rawbank"></div>
+      <div><label class="fl-lbl">RIB (Coordonnées bancaires)</label><input class="fi" placeholder="Code / Guichet / Compte / Clé" style="font-family:monospace;font-weight:700;color:var(--brand)"></div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px;margin-top:24px">
+    <button class="sub-btn fu3" style="flex:1"><i class="fas fa-check-circle" style="margin-right:8px"></i>Enregistrer le Partenaire Entreprise</button>
+    <button type="reset" style="padding:0 28px;background:transparent;border:none;color:var(--text-muted);font-family:'Fredoka',sans-serif;font-size:.875rem;cursor:pointer;font-weight:500;transition:color .18s" onmouseover="this.style.color='#f43f5e'" onmouseout="this.style.color=''">Réinitialiser</button>
+  </div>
+</div>`;}
+
+function formAgent(){return`<div class="fp" style="max-width:600px"><div class="fp-hdr fu"><div class="fp-title">Créer un Agent</div><div class="fp-sub">Ajouter un nouveau membre à l'équipe</div></div><div class="fs fu2"><div class="s-head"><div class="s-num" style="background:var(--emerald)"><i class="fas fa-user-plus"></i></div><div><div class="s-ttl">Profil de l'agent</div></div></div><div class="fg"><div><label class="fl-lbl">ID Agent</label><input class="fi" value="AGT-2026-XXXX" readonly></div><div><label class="fl-lbl">Rôle</label><select class="fi"><option>Agent Terrain</option><option>Agent Validation</option><option>Superviseur</option></select></div><div><label class="fl-lbl">Nom</label><input class="fi" placeholder="Nom de famille"></div><div><label class="fl-lbl">Prénom</label><input class="fi" placeholder="Prénom"></div><div><label class="fl-lbl">Username</label><input class="fi" placeholder="identifiant unique"></div><div><label class="fl-lbl">Mot de passe</label><input class="fi" type="password" placeholder="••••••••"></div></div></div><button class="sub-btn fu3" style="background:linear-gradient(135deg,var(--emerald),#34d399)"><i class="fas fa-user-check" style="margin-right:8px"></i>Créer l'agent</button></div>`;}
+
+/* ── SETTINGS ── */
+function settings(){return`<div class="fp" style="max-width:480px"><div class="fp-hdr fu"><div class="fp-title">Paramètres de sécurité</div><div class="fp-sub">Modifier vos identifiants</div></div><div class="fs fu2"><div class="s-head"><div class="s-num" style="background:var(--text-muted)"><i class="fas fa-lock"></i></div><div><div class="s-ttl">Changer les credentials</div></div></div><div class="fl"><div><label class="fl-lbl">Username</label><input class="fi" placeholder="Modifier l'identifiant"></div><div><label class="fl-lbl">Ancien mot de passe</label><input class="fi" type="password"></div><div><label class="fl-lbl">Nouveau mot de passe</label><input class="fi" type="password"></div></div></div><button class="sub-btn fu3" style="background:#13122a"><i class="fas fa-save" style="margin-right:8px"></i>Sauvegarder</button></div>`;}
+
+/* ── MANDAT ── */
+function mandat(){return`<div class="fp" style="max-width:700px"><div class="fp-hdr fu"><div class="fp-title">Editer le Mandat</div><div class="fp-sub">Document de recherche de financement</div></div><div class="fs fu2" style="font-size:.875rem;line-height:1.8"><h2 style="text-align:center;font-size:1.05rem;font-weight:600;margin-bottom:18px;text-transform:uppercase">Mandat de Recherche de Financement</h2><p style="color:var(--text-muted);margin-bottom:14px">ENTRE LES SOUSSIGNÉS :</p><div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px"><p><strong>Le Mandant :</strong> <input style="border:none;border-bottom:1.5px solid var(--border-mid);outline:none;width:55%;padding:2px 6px;font-family:'Fredoka',sans-serif" placeholder="Nom complet..."></p><p><strong>Adresse :</strong> <input style="border:none;border-bottom:1.5px solid var(--border-mid);outline:none;width:70%;padding:2px 6px;font-family:'Fredoka',sans-serif"></p><p><strong>Banque :</strong> <input style="border:none;border-bottom:1.5px solid var(--border-mid);outline:none;width:25%;padding:2px 6px;font-family:'Fredoka',sans-serif"> &nbsp;<strong>Compte :</strong> <input style="border:none;border-bottom:1.5px solid var(--border-mid);outline:none;width:25%;padding:2px 6px;font-family:'Fredoka',sans-serif"></p></div><div style="background:var(--brand-glass);border:1px solid rgba(67,67,143,.12);border-radius:var(--r-lg);padding:18px;margin:14px 0"><h4 style="color:var(--brand);font-weight:600;margin-bottom:10px;font-size:.875rem;text-transform:uppercase">Objet du Mandat</h4><p>Désignation : <input style="border:none;border-bottom:1.5px solid var(--border-mid);outline:none;width:60%;font-family:'Fredoka',sans-serif"></p><p style="margin-top:8px">Montant TTC : <input style="border:none;border-bottom:1.5px solid var(--border-mid);outline:none;width:20%;font-family:'Fredoka',sans-serif"> &nbsp;Financement : <input style="border:none;border-bottom:1.5px solid var(--border-mid);outline:none;width:20%;font-family:'Fredoka',sans-serif"></p></div><p style="color:var(--text-muted);font-size:.8rem">Le Mandant reconnaît que le déblocage des fonds s'effectuera par virement direct sur le compte du commerçant.</p><div style="display:flex;justify-content:space-between;margin-top:36px"><div style="width:170px;height:75px;border:1.5px dashed var(--border-mid);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;text-align:center;font-size:.7rem;color:var(--text-faint)">Signature Mandant<br>(Bon pour mandat)</div><div style="width:170px;height:75px;border:1.5px dashed var(--border-mid);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--brand);font-weight:600">mokémoké</div></div></div><button class="pdf-btn fu3"><i class="fas fa-file-pdf"></i>Télécharger en PDF</button></div>`;}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded',()=>go('dashboard'));
+</script>
+</body>
+</html>
